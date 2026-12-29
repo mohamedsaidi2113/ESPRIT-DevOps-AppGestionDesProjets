@@ -30,6 +30,29 @@ pipeline {
                 }
             }
         }
+
+        stage('Creation image Docker') {
+            steps {
+                echo 'Construction de l image Docker'
+                dir('backend') {
+                    sh 'docker build -t mohamedsaidi2113/studentmang-app:1.0.0 .'
+                }
+            }
+        }
+
+        stage('Push image Docker Hub') {
+            steps {
+                echo 'Publication de l image sur Docker Hub'
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS')]) {
+                    sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
+                    sh 'docker push mohamedsaidi2113/studentmang-app:1.0.0'
+                    sh 'docker logout'
+                }
+            }
+        }
     }
 
     post {
